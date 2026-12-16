@@ -1,0 +1,1179 @@
+{
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 5,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 140,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 156.12,
+      "responseMin": 142,
+      "responseMax": 458,
+      "responseSd": 61.62747439251425,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1797343966157,
+      "completed": 1797343970432
+    }
+  },
+  "executions": [
+    {
+      "item": "Latest rates for USD (baseline)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "USD"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 458,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget",
+          "passed": true
+        },
+        {
+          "name": "Content-Type is application/json",
+          "passed": true
+        },
+        {
+          "name": "result is success",
+          "passed": true
+        },
+        {
+          "name": "base_code echoes the requested base",
+          "passed": true
+        },
+        {
+          "name": "provider and documentation fields are present and non-empty",
+          "passed": true
+        },
+        {
+          "name": "rates is an object covering a realistic currency set",
+          "passed": true
+        },
+        {
+          "name": "the base currency has a rate of exactly 1 against itself",
+          "passed": true
+        },
+        {
+          "name": "rate snapshot is fresh (updated within the last 7 days)",
+          "passed": true
+        },
+        {
+          "name": "next update is after the last update",
+          "passed": true
+        },
+        {
+          "name": "every currency the app quotes is present with a positive numeric rate",
+          "passed": true
+        },
+        {
+          "name": "every quoted rate sits inside a plausible band (catches a scrambled or inverted table)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for {{baseCurrency}}",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "USD"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "HTTP 200 for base USD",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget for base USD",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is USD",
+          "passed": true
+        },
+        {
+          "name": "rates is a non-empty object",
+          "passed": true
+        },
+        {
+          "name": "base USD has a self rate of exactly 1",
+          "passed": true
+        },
+        {
+          "name": "expected target currencies are present with positive numeric rates for base USD",
+          "passed": true
+        },
+        {
+          "name": "same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)",
+          "passed": true
+        },
+        {
+          "name": "EUR cross rate agrees with the USD baseline within tolerance, for base USD",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Unsupported currency code (XYZ)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "XYZ"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 200 for an unsupported currency code",
+          "passed": true
+        },
+        {
+          "name": "body reports result=error",
+          "passed": true
+        },
+        {
+          "name": "body carries a machine readable error-type of unsupported-code",
+          "passed": true
+        },
+        {
+          "name": "no rates object is returned, so a client must not read rates blindly",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Malformed currency code (digits)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "123"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 404,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 404 for a non-alphabetic code",
+          "passed": true
+        },
+        {
+          "name": "body is not JSON, so the client cannot read an error-type from it",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Lowercase currency code (usd)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "usd"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "lowercase code is accepted with HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is normalised to uppercase",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for USD (baseline)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "USD"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget",
+          "passed": true
+        },
+        {
+          "name": "Content-Type is application/json",
+          "passed": true
+        },
+        {
+          "name": "result is success",
+          "passed": true
+        },
+        {
+          "name": "base_code echoes the requested base",
+          "passed": true
+        },
+        {
+          "name": "provider and documentation fields are present and non-empty",
+          "passed": true
+        },
+        {
+          "name": "rates is an object covering a realistic currency set",
+          "passed": true
+        },
+        {
+          "name": "the base currency has a rate of exactly 1 against itself",
+          "passed": true
+        },
+        {
+          "name": "rate snapshot is fresh (updated within the last 7 days)",
+          "passed": true
+        },
+        {
+          "name": "next update is after the last update",
+          "passed": true
+        },
+        {
+          "name": "every currency the app quotes is present with a positive numeric rate",
+          "passed": true
+        },
+        {
+          "name": "every quoted rate sits inside a plausible band (catches a scrambled or inverted table)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for {{baseCurrency}}",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "EUR"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "HTTP 200 for base EUR",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget for base EUR",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is EUR",
+          "passed": true
+        },
+        {
+          "name": "rates is a non-empty object",
+          "passed": true
+        },
+        {
+          "name": "base EUR has a self rate of exactly 1",
+          "passed": true
+        },
+        {
+          "name": "expected target currencies are present with positive numeric rates for base EUR",
+          "passed": true
+        },
+        {
+          "name": "same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)",
+          "passed": true
+        },
+        {
+          "name": "EUR cross rate agrees with the USD baseline within tolerance, for base EUR",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Unsupported currency code (XYZ)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "XYZ"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 200 for an unsupported currency code",
+          "passed": true
+        },
+        {
+          "name": "body reports result=error",
+          "passed": true
+        },
+        {
+          "name": "body carries a machine readable error-type of unsupported-code",
+          "passed": true
+        },
+        {
+          "name": "no rates object is returned, so a client must not read rates blindly",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Malformed currency code (digits)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "123"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 404,
+      "responseTime": 145,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 404 for a non-alphabetic code",
+          "passed": true
+        },
+        {
+          "name": "body is not JSON, so the client cannot read an error-type from it",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Lowercase currency code (usd)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "usd"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "lowercase code is accepted with HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is normalised to uppercase",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for USD (baseline)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "USD"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget",
+          "passed": true
+        },
+        {
+          "name": "Content-Type is application/json",
+          "passed": true
+        },
+        {
+          "name": "result is success",
+          "passed": true
+        },
+        {
+          "name": "base_code echoes the requested base",
+          "passed": true
+        },
+        {
+          "name": "provider and documentation fields are present and non-empty",
+          "passed": true
+        },
+        {
+          "name": "rates is an object covering a realistic currency set",
+          "passed": true
+        },
+        {
+          "name": "the base currency has a rate of exactly 1 against itself",
+          "passed": true
+        },
+        {
+          "name": "rate snapshot is fresh (updated within the last 7 days)",
+          "passed": true
+        },
+        {
+          "name": "next update is after the last update",
+          "passed": true
+        },
+        {
+          "name": "every currency the app quotes is present with a positive numeric rate",
+          "passed": true
+        },
+        {
+          "name": "every quoted rate sits inside a plausible band (catches a scrambled or inverted table)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for {{baseCurrency}}",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "EGP"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "HTTP 200 for base EGP",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget for base EGP",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is EGP",
+          "passed": true
+        },
+        {
+          "name": "rates is a non-empty object",
+          "passed": true
+        },
+        {
+          "name": "base EGP has a self rate of exactly 1",
+          "passed": true
+        },
+        {
+          "name": "expected target currencies are present with positive numeric rates for base EGP",
+          "passed": true
+        },
+        {
+          "name": "same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)",
+          "passed": true
+        },
+        {
+          "name": "EUR cross rate agrees with the USD baseline within tolerance, for base EGP",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Unsupported currency code (XYZ)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "XYZ"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 145,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 200 for an unsupported currency code",
+          "passed": true
+        },
+        {
+          "name": "body reports result=error",
+          "passed": true
+        },
+        {
+          "name": "body carries a machine readable error-type of unsupported-code",
+          "passed": true
+        },
+        {
+          "name": "no rates object is returned, so a client must not read rates blindly",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Malformed currency code (digits)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "123"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 404,
+      "responseTime": 142,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 404 for a non-alphabetic code",
+          "passed": true
+        },
+        {
+          "name": "body is not JSON, so the client cannot read an error-type from it",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Lowercase currency code (usd)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "usd"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 142,
+      "assertions": [
+        {
+          "name": "lowercase code is accepted with HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is normalised to uppercase",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for USD (baseline)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "USD"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget",
+          "passed": true
+        },
+        {
+          "name": "Content-Type is application/json",
+          "passed": true
+        },
+        {
+          "name": "result is success",
+          "passed": true
+        },
+        {
+          "name": "base_code echoes the requested base",
+          "passed": true
+        },
+        {
+          "name": "provider and documentation fields are present and non-empty",
+          "passed": true
+        },
+        {
+          "name": "rates is an object covering a realistic currency set",
+          "passed": true
+        },
+        {
+          "name": "the base currency has a rate of exactly 1 against itself",
+          "passed": true
+        },
+        {
+          "name": "rate snapshot is fresh (updated within the last 7 days)",
+          "passed": true
+        },
+        {
+          "name": "next update is after the last update",
+          "passed": true
+        },
+        {
+          "name": "every currency the app quotes is present with a positive numeric rate",
+          "passed": true
+        },
+        {
+          "name": "every quoted rate sits inside a plausible band (catches a scrambled or inverted table)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for {{baseCurrency}}",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "SAR"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "HTTP 200 for base SAR",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget for base SAR",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is SAR",
+          "passed": true
+        },
+        {
+          "name": "rates is a non-empty object",
+          "passed": true
+        },
+        {
+          "name": "base SAR has a self rate of exactly 1",
+          "passed": true
+        },
+        {
+          "name": "expected target currencies are present with positive numeric rates for base SAR",
+          "passed": true
+        },
+        {
+          "name": "same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)",
+          "passed": true
+        },
+        {
+          "name": "EUR cross rate agrees with the USD baseline within tolerance, for base SAR",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Unsupported currency code (XYZ)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "XYZ"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 146,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 200 for an unsupported currency code",
+          "passed": true
+        },
+        {
+          "name": "body reports result=error",
+          "passed": true
+        },
+        {
+          "name": "body carries a machine readable error-type of unsupported-code",
+          "passed": true
+        },
+        {
+          "name": "no rates object is returned, so a client must not read rates blindly",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Malformed currency code (digits)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "123"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 404,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 404 for a non-alphabetic code",
+          "passed": true
+        },
+        {
+          "name": "body is not JSON, so the client cannot read an error-type from it",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Lowercase currency code (usd)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "usd"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "lowercase code is accepted with HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is normalised to uppercase",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for USD (baseline)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "USD"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget",
+          "passed": true
+        },
+        {
+          "name": "Content-Type is application/json",
+          "passed": true
+        },
+        {
+          "name": "result is success",
+          "passed": true
+        },
+        {
+          "name": "base_code echoes the requested base",
+          "passed": true
+        },
+        {
+          "name": "provider and documentation fields are present and non-empty",
+          "passed": true
+        },
+        {
+          "name": "rates is an object covering a realistic currency set",
+          "passed": true
+        },
+        {
+          "name": "the base currency has a rate of exactly 1 against itself",
+          "passed": true
+        },
+        {
+          "name": "rate snapshot is fresh (updated within the last 7 days)",
+          "passed": true
+        },
+        {
+          "name": "next update is after the last update",
+          "passed": true
+        },
+        {
+          "name": "every currency the app quotes is present with a positive numeric rate",
+          "passed": true
+        },
+        {
+          "name": "every quoted rate sits inside a plausible band (catches a scrambled or inverted table)",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Latest rates for {{baseCurrency}}",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "JPY"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "HTTP 200 for base JPY",
+          "passed": true
+        },
+        {
+          "name": "responds inside the agreed response time budget for base JPY",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is JPY",
+          "passed": true
+        },
+        {
+          "name": "rates is a non-empty object",
+          "passed": true
+        },
+        {
+          "name": "base JPY has a self rate of exactly 1",
+          "passed": true
+        },
+        {
+          "name": "expected target currencies are present with positive numeric rates for base JPY",
+          "passed": true
+        },
+        {
+          "name": "same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)",
+          "passed": true
+        },
+        {
+          "name": "EUR cross rate agrees with the USD baseline within tolerance, for base JPY",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Unsupported currency code (XYZ)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "XYZ"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 144,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 200 for an unsupported currency code",
+          "passed": true
+        },
+        {
+          "name": "body reports result=error",
+          "passed": true
+        },
+        {
+          "name": "body carries a machine readable error-type of unsupported-code",
+          "passed": true
+        },
+        {
+          "name": "no rates object is returned, so a client must not read rates blindly",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Malformed currency code (digits)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "123"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 404,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "documents the observed behaviour: HTTP 404 for a non-alphabetic code",
+          "passed": true
+        },
+        {
+          "name": "body is not JSON, so the client cannot read an error-type from it",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "item": "Lowercase currency code (usd)",
+      "request": {
+        "protocol": "https",
+        "path": [
+          "v6",
+          "latest",
+          "usd"
+        ],
+        "host": [
+          "open",
+          "er-api",
+          "com"
+        ],
+        "query": [],
+        "variable": []
+      },
+      "status": 200,
+      "responseTime": 143,
+      "assertions": [
+        {
+          "name": "lowercase code is accepted with HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "result is success and base_code is normalised to uppercase",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

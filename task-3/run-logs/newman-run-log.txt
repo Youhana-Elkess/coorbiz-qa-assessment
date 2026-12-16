@@ -1,0 +1,283 @@
+newman
+
+FX Rates - open.er-api.com
+
+Iteration 1/5
+
+❏ 01 Baseline snapshot (USD)
+↳ Latest rates for USD (baseline)
+  GET https://open.er-api.com/v6/latest/USD [200 OK, 3.28kB, 458ms]
+  ✓  HTTP 200
+  ✓  responds inside the agreed response time budget
+  ✓  Content-Type is application/json
+  ✓  result is success
+  ✓  base_code echoes the requested base
+  ✓  provider and documentation fields are present and non-empty
+  ✓  rates is an object covering a realistic currency set
+  ✓  the base currency has a rate of exactly 1 against itself
+  ✓  rate snapshot is fresh (updated within the last 7 days)
+  ✓  next update is after the last update
+  ✓  every currency the app quotes is present with a positive numeric rate
+  ✓  every quoted rate sits inside a plausible band (catches a scrambled or inverted table)
+  ┌
+  │ 'Snapshot', 'Tue, 15 Dec 2026 00:02:31 +0000', '| 1 US
+  │ D =', 0.929898, 'EUR'
+  └
+
+❏ 02 Data driven base currencies
+↳ Latest rates for {{baseCurrency}}
+  GET https://open.er-api.com/v6/latest/USD [200 OK, 3.28kB, 144ms]
+  ✓  HTTP 200 for base USD
+  ✓  responds inside the agreed response time budget for base USD
+  ✓  result is success and base_code is USD
+  ✓  rates is a non-empty object
+  ✓  base USD has a self rate of exactly 1
+  ✓  expected target currencies are present with positive numeric rates for base USD
+  ✓  same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)
+  ✓  EUR cross rate agrees with the USD baseline within tolerance, for base USD
+
+❏ 03 Negative cases
+↳ Unsupported currency code (XYZ)
+  GET https://open.er-api.com/v6/latest/XYZ [200 OK, 360B, 144ms]
+  ✓  documents the observed behaviour: HTTP 200 for an unsupported currency code
+  ✓  body reports result=error
+  ✓  body carries a machine readable error-type of unsupported-code
+  ✓  no rates object is returned, so a client must not read rates blindly
+
+↳ Malformed currency code (digits)
+  GET https://open.er-api.com/v6/latest/123 [404 Not Found, 325B, 144ms]
+  ✓  documents the observed behaviour: HTTP 404 for a non-alphabetic code
+  ✓  body is not JSON, so the client cannot read an error-type from it
+
+↳ Lowercase currency code (usd)
+  GET https://open.er-api.com/v6/latest/usd [200 OK, 3.28kB, 143ms]
+  ✓  lowercase code is accepted with HTTP 200
+  ✓  result is success and base_code is normalised to uppercase
+
+Iteration 2/5
+
+❏ 01 Baseline snapshot (USD)
+↳ Latest rates for USD (baseline)
+  GET https://open.er-api.com/v6/latest/USD [200 OK, 3.28kB, 143ms]
+  ✓  HTTP 200
+  ✓  responds inside the agreed response time budget
+  ✓  Content-Type is application/json
+  ✓  result is success
+  ✓  base_code echoes the requested base
+  ✓  provider and documentation fields are present and non-empty
+  ✓  rates is an object covering a realistic currency set
+  ✓  the base currency has a rate of exactly 1 against itself
+  ✓  rate snapshot is fresh (updated within the last 7 days)
+  ✓  next update is after the last update
+  ✓  every currency the app quotes is present with a positive numeric rate
+  ✓  every quoted rate sits inside a plausible band (catches a scrambled or inverted table)
+  ┌
+  │ 'Snapshot', 'Tue, 15 Dec 2026 00:02:31 +0000', '| 1 US
+  │ D =', 0.929898, 'EUR'
+  └
+
+❏ 02 Data driven base currencies
+↳ Latest rates for {{baseCurrency}}
+  GET https://open.er-api.com/v6/latest/EUR [200 OK, 3.36kB, 144ms]
+  ✓  HTTP 200 for base EUR
+  ✓  responds inside the agreed response time budget for base EUR
+  ✓  result is success and base_code is EUR
+  ✓  rates is a non-empty object
+  ✓  base EUR has a self rate of exactly 1
+  ✓  expected target currencies are present with positive numeric rates for base EUR
+  ✓  same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)
+  ✓  EUR cross rate agrees with the USD baseline within tolerance, for base EUR
+
+❏ 03 Negative cases
+↳ Unsupported currency code (XYZ)
+  GET https://open.er-api.com/v6/latest/XYZ [200 OK, 360B, 144ms]
+  ✓  documents the observed behaviour: HTTP 200 for an unsupported currency code
+  ✓  body reports result=error
+  ✓  body carries a machine readable error-type of unsupported-code
+  ✓  no rates object is returned, so a client must not read rates blindly
+
+↳ Malformed currency code (digits)
+  GET https://open.er-api.com/v6/latest/123 [404 Not Found, 325B, 145ms]
+  ✓  documents the observed behaviour: HTTP 404 for a non-alphabetic code
+  ✓  body is not JSON, so the client cannot read an error-type from it
+
+↳ Lowercase currency code (usd)
+  GET https://open.er-api.com/v6/latest/usd [200 OK, 3.28kB, 144ms]
+  ✓  lowercase code is accepted with HTTP 200
+  ✓  result is success and base_code is normalised to uppercase
+
+Iteration 3/5
+
+❏ 01 Baseline snapshot (USD)
+↳ Latest rates for USD (baseline)
+  GET https://open.er-api.com/v6/latest/USD [200 OK, 3.28kB, 143ms]
+  ✓  HTTP 200
+  ✓  responds inside the agreed response time budget
+  ✓  Content-Type is application/json
+  ✓  result is success
+  ✓  base_code echoes the requested base
+  ✓  provider and documentation fields are present and non-empty
+  ✓  rates is an object covering a realistic currency set
+  ✓  the base currency has a rate of exactly 1 against itself
+  ✓  rate snapshot is fresh (updated within the last 7 days)
+  ✓  next update is after the last update
+  ✓  every currency the app quotes is present with a positive numeric rate
+  ✓  every quoted rate sits inside a plausible band (catches a scrambled or inverted table)
+  ┌
+  │ 'Snapshot', 'Tue, 15 Dec 2026 00:02:31 +0000', '| 1 US
+  │ D =', 0.929898, 'EUR'
+  └
+
+❏ 02 Data driven base currencies
+↳ Latest rates for {{baseCurrency}}
+  GET https://open.er-api.com/v6/latest/EGP [200 OK, 3.24kB, 143ms]
+  ✓  HTTP 200 for base EGP
+  ✓  responds inside the agreed response time budget for base EGP
+  ✓  result is success and base_code is EGP
+  ✓  rates is a non-empty object
+  ✓  base EGP has a self rate of exactly 1
+  ✓  expected target currencies are present with positive numeric rates for base EGP
+  ✓  same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)
+  ✓  EUR cross rate agrees with the USD baseline within tolerance, for base EGP
+
+❏ 03 Negative cases
+↳ Unsupported currency code (XYZ)
+  GET https://open.er-api.com/v6/latest/XYZ [200 OK, 360B, 145ms]
+  ✓  documents the observed behaviour: HTTP 200 for an unsupported currency code
+  ✓  body reports result=error
+  ✓  body carries a machine readable error-type of unsupported-code
+  ✓  no rates object is returned, so a client must not read rates blindly
+
+↳ Malformed currency code (digits)
+  GET https://open.er-api.com/v6/latest/123 [404 Not Found, 325B, 142ms]
+  ✓  documents the observed behaviour: HTTP 404 for a non-alphabetic code
+  ✓  body is not JSON, so the client cannot read an error-type from it
+
+↳ Lowercase currency code (usd)
+  GET https://open.er-api.com/v6/latest/usd [200 OK, 3.28kB, 142ms]
+  ✓  lowercase code is accepted with HTTP 200
+  ✓  result is success and base_code is normalised to uppercase
+
+Iteration 4/5
+
+❏ 01 Baseline snapshot (USD)
+↳ Latest rates for USD (baseline)
+  GET https://open.er-api.com/v6/latest/USD [200 OK, 3.28kB, 143ms]
+  ✓  HTTP 200
+  ✓  responds inside the agreed response time budget
+  ✓  Content-Type is application/json
+  ✓  result is success
+  ✓  base_code echoes the requested base
+  ✓  provider and documentation fields are present and non-empty
+  ✓  rates is an object covering a realistic currency set
+  ✓  the base currency has a rate of exactly 1 against itself
+  ✓  rate snapshot is fresh (updated within the last 7 days)
+  ✓  next update is after the last update
+  ✓  every currency the app quotes is present with a positive numeric rate
+  ✓  every quoted rate sits inside a plausible band (catches a scrambled or inverted table)
+  ┌
+  │ 'Snapshot', 'Tue, 15 Dec 2026 00:02:31 +0000', '| 1 US
+  │ D =', 0.929898, 'EUR'
+  └
+
+❏ 02 Data driven base currencies
+↳ Latest rates for {{baseCurrency}}
+  GET https://open.er-api.com/v6/latest/SAR [200 OK, 3.3kB, 143ms]
+  ✓  HTTP 200 for base SAR
+  ✓  responds inside the agreed response time budget for base SAR
+  ✓  result is success and base_code is SAR
+  ✓  rates is a non-empty object
+  ✓  base SAR has a self rate of exactly 1
+  ✓  expected target currencies are present with positive numeric rates for base SAR
+  ✓  same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)
+  ✓  EUR cross rate agrees with the USD baseline within tolerance, for base SAR
+
+❏ 03 Negative cases
+↳ Unsupported currency code (XYZ)
+  GET https://open.er-api.com/v6/latest/XYZ [200 OK, 360B, 146ms]
+  ✓  documents the observed behaviour: HTTP 200 for an unsupported currency code
+  ✓  body reports result=error
+  ✓  body carries a machine readable error-type of unsupported-code
+  ✓  no rates object is returned, so a client must not read rates blindly
+
+↳ Malformed currency code (digits)
+  GET https://open.er-api.com/v6/latest/123 [404 Not Found, 325B, 143ms]
+  ✓  documents the observed behaviour: HTTP 404 for a non-alphabetic code
+  ✓  body is not JSON, so the client cannot read an error-type from it
+
+↳ Lowercase currency code (usd)
+  GET https://open.er-api.com/v6/latest/usd [200 OK, 3.28kB, 143ms]
+  ✓  lowercase code is accepted with HTTP 200
+  ✓  result is success and base_code is normalised to uppercase
+
+Iteration 5/5
+
+❏ 01 Baseline snapshot (USD)
+↳ Latest rates for USD (baseline)
+  GET https://open.er-api.com/v6/latest/USD [200 OK, 3.28kB, 144ms]
+  ✓  HTTP 200
+  ✓  responds inside the agreed response time budget
+  ✓  Content-Type is application/json
+  ✓  result is success
+  ✓  base_code echoes the requested base
+  ✓  provider and documentation fields are present and non-empty
+  ✓  rates is an object covering a realistic currency set
+  ✓  the base currency has a rate of exactly 1 against itself
+  ✓  rate snapshot is fresh (updated within the last 7 days)
+  ✓  next update is after the last update
+  ✓  every currency the app quotes is present with a positive numeric rate
+  ✓  every quoted rate sits inside a plausible band (catches a scrambled or inverted table)
+  ┌
+  │ 'Snapshot', 'Tue, 15 Dec 2026 00:02:31 +0000', '| 1 US
+  │ D =', 0.929898, 'EUR'
+  └
+
+❏ 02 Data driven base currencies
+↳ Latest rates for {{baseCurrency}}
+  GET https://open.er-api.com/v6/latest/JPY [200 OK, 3.22kB, 143ms]
+  ✓  HTTP 200 for base JPY
+  ✓  responds inside the agreed response time budget for base JPY
+  ✓  result is success and base_code is JPY
+  ✓  rates is a non-empty object
+  ✓  base JPY has a self rate of exactly 1
+  ✓  expected target currencies are present with positive numeric rates for base JPY
+  ✓  same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)
+  ✓  EUR cross rate agrees with the USD baseline within tolerance, for base JPY
+
+❏ 03 Negative cases
+↳ Unsupported currency code (XYZ)
+  GET https://open.er-api.com/v6/latest/XYZ [200 OK, 360B, 144ms]
+  ✓  documents the observed behaviour: HTTP 200 for an unsupported currency code
+  ✓  body reports result=error
+  ✓  body carries a machine readable error-type of unsupported-code
+  ✓  no rates object is returned, so a client must not read rates blindly
+
+↳ Malformed currency code (digits)
+  GET https://open.er-api.com/v6/latest/123 [404 Not Found, 325B, 143ms]
+  ✓  documents the observed behaviour: HTTP 404 for a non-alphabetic code
+  ✓  body is not JSON, so the client cannot read an error-type from it
+
+↳ Lowercase currency code (usd)
+  GET https://open.er-api.com/v6/latest/usd [200 OK, 3.28kB, 143ms]
+  ✓  lowercase code is accepted with HTTP 200
+  ✓  result is success and base_code is normalised to uppercase
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  5 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 25 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 25 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  0 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                140 │                  0 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 4.2s                                          │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 45.54kB (approx)                             │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 156ms [min: 142ms, max: 458ms, s.d.: 61ms] │
+└───────────────────────────────────────────────────────────────────┘

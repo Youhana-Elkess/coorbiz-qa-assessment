@@ -1,0 +1,7 @@
+[
+  { "baseCode": "USD", "expectedTargets": ["EUR", "EGP", "SAR", "JPY"] },
+  { "baseCode": "EUR", "expectedTargets": ["USD", "EGP", "SAR", "JPY"] },
+  { "baseCode": "EGP", "expectedTargets": ["USD", "EUR", "SAR", "JPY"] },
+  { "baseCode": "SAR", "expectedTargets": ["USD", "EUR", "EGP", "JPY"] },
+  { "baseCode": "JPY", "expectedTargets": ["USD", "EUR", "EGP", "SAR"] }
+]

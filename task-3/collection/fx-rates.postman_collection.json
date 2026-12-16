@@ -1,0 +1,289 @@
+{
+  "info": {
+    "name": "FX Rates - open.er-api.com",
+    "description": "Indicative FX rates for the international transfer journey. Built against https://open.er-api.com/v6/latest/{base}. Part A of the Coorbiz API testing task. Run with: newman run collection/fx-rates.postman_collection.json -e environment/fx-rates-demo.postman_environment.json -d data/base-currencies.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Baseline snapshot (USD)",
+      "description": "One call to pin the rate snapshot for the whole run. Everything the later requests compare against comes from here.",
+      "item": [
+        {
+          "name": "Latest rates for USD (baseline)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Baseline: contract, freshness, and the plausibility bands for the currencies the app quotes.",
+                  "const body = pm.response.json();",
+                  "const bands = { EUR: [0.5, 2.0], EGP: [10, 200], SAR: [3.0, 4.5], JPY: [80, 250], KWD: [0.2, 0.5] };",
+                  "const targets = Object.keys(bands);",
+                  "",
+                  "pm.test('HTTP 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('responds inside the agreed response time budget', function () {",
+                  "  const budget = Number(pm.environment.get('maxResponseTimeMs'));",
+                  "  pm.expect(pm.response.responseTime, 'response time in ms').to.be.below(budget);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "pm.test('result is success', function () {",
+                  "  pm.expect(body.result).to.eql('success');",
+                  "});",
+                  "",
+                  "pm.test('base_code echoes the requested base', function () {",
+                  "  pm.expect(body.base_code).to.eql('USD');",
+                  "});",
+                  "",
+                  "pm.test('provider and documentation fields are present and non-empty', function () {",
+                  "  pm.expect(body.provider).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.documentation).to.be.a('string').and.match(/^https?:\\/\\//);",
+                  "});",
+                  "",
+                  "pm.test('rates is an object covering a realistic currency set', function () {",
+                  "  pm.expect(body.rates).to.be.an('object');",
+                  "  pm.expect(Object.keys(body.rates).length, 'number of currencies').to.be.above(100);",
+                  "});",
+                  "",
+                  "pm.test('the base currency has a rate of exactly 1 against itself', function () {",
+                  "  pm.expect(body.rates.USD).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test('rate snapshot is fresh (updated within the last 7 days)', function () {",
+                  "  const ageSeconds = Math.floor(Date.now() / 1000) - body.time_last_update_unix;",
+                  "  pm.expect(body.time_last_update_unix, 'time_last_update_unix is a unix timestamp').to.be.a('number');",
+                  "  pm.expect(ageSeconds, 'age of the snapshot in seconds').to.be.below(7 * 24 * 60 * 60);",
+                  "});",
+                  "",
+                  "pm.test('next update is after the last update', function () {",
+                  "  pm.expect(body.time_next_update_unix).to.be.above(body.time_last_update_unix);",
+                  "});",
+                  "",
+                  "pm.test('every currency the app quotes is present with a positive numeric rate', function () {",
+                  "  targets.forEach(function (code) {",
+                  "    pm.expect(body.rates[code], code + ' is missing from rates').to.be.a('number');",
+                  "    pm.expect(body.rates[code], code + ' must be a positive rate').to.be.above(0);",
+                  "    pm.expect(Number.isFinite(body.rates[code]), code + ' must be finite').to.be.true;",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('every quoted rate sits inside a plausible band (catches a scrambled or inverted table)', function () {",
+                  "  targets.forEach(function (code) {",
+                  "    const rate = body.rates[code];",
+                  "    pm.expect(rate, code + ' outside plausible band ' + bands[code].join('-'))",
+                  "      .to.be.within(bands[code][0], bands[code][1]);",
+                  "  });",
+                  "});",
+                  "",
+                  "// Values captured here are used by the data driven request, not just logged.",
+                  "pm.collectionVariables.set('snapshotUnix', body.time_last_update_unix);",
+                  "pm.collectionVariables.set('usdToEur', body.rates.EUR);",
+                  "console.log('Snapshot', body.time_last_update_utc, '| 1 USD =', body.rates.EUR, 'EUR');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v6/latest/USD",
+            "description": "Baseline call. Also captures time_last_update_unix and rates.EUR for the cross-rate check in the data driven request."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Data driven base currencies",
+      "description": "One request, five iterations, driven by data/base-currencies.json. The base code and the expected target currencies come from the data file, never from the request.",
+      "item": [
+        {
+          "name": "Latest rates for {{baseCurrency}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Data driven: one request definition, one iteration per row in data/base-currencies.json.",
+                  "const body = pm.response.json();",
+                  "const row = pm.iterationData.toObject();",
+                  "const baseCode = String(row.baseCode).toUpperCase();",
+                  "const targets = row.expectedTargets;",
+                  "",
+                  "pm.test('HTTP 200 for base ' + baseCode, function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('responds inside the agreed response time budget for base ' + baseCode, function () {",
+                  "  const budget = Number(pm.environment.get('maxResponseTimeMs'));",
+                  "  pm.expect(pm.response.responseTime).to.be.below(budget);",
+                  "});",
+                  "",
+                  "pm.test('result is success and base_code is ' + baseCode, function () {",
+                  "  pm.expect(body.result).to.eql('success');",
+                  "  pm.expect(body.base_code).to.eql(baseCode);",
+                  "});",
+                  "",
+                  "pm.test('rates is a non-empty object', function () {",
+                  "  pm.expect(body.rates).to.be.an('object');",
+                  "  pm.expect(Object.keys(body.rates).length).to.be.above(100);",
+                  "});",
+                  "",
+                  "pm.test('base ' + baseCode + ' has a self rate of exactly 1', function () {",
+                  "  pm.expect(body.rates[baseCode]).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test('expected target currencies are present with positive numeric rates for base ' + baseCode, function () {",
+                  "  targets.forEach(function (code) {",
+                  "    pm.expect(body.rates[code], code + ' missing for base ' + baseCode).to.be.a('number');",
+                  "    pm.expect(body.rates[code], code + ' must be positive for base ' + baseCode).to.be.above(0);",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('same rate snapshot as the baseline (a cross rate is only meaningful inside one snapshot)', function () {",
+                  "  pm.expect(body.time_last_update_unix, 'snapshot changed mid run, rerun the collection').to.eql(Number(pm.collectionVariables.get('snapshotUnix')));",
+                  "});",
+                  "",
+                  "pm.test('EUR cross rate agrees with the USD baseline within tolerance, for base ' + baseCode, function () {",
+                  "  const tolerance = Number(pm.environment.get('crossRateTolerancePct')) / 100;",
+                  "  const usdToEur = Number(pm.collectionVariables.get('usdToEur'));",
+                  "  const expected = usdToEur * body.rates.USD;",
+                  "  const actual = body.rates.EUR;",
+                  "  const relativeDiff = Math.abs(actual - expected) / expected;",
+                  "  pm.expect(relativeDiff, 'rates.EUR=' + actual + ' expected ' + expected + ' for base ' + baseCode).to.be.below(tolerance);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v6/latest/{{baseCode}}",
+            "description": "Base code supplied by the data file per iteration. Asserts contract, self rate, target presence and cross-rate consistency against the baseline snapshot."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Negative cases",
+      "description": "How this provider actually behaves for an unsupported code and a malformed one. The assertions describe the observed behaviour, and the notes say what a banking app would want instead.",
+      "item": [
+        {
+          "name": "Unsupported currency code (XYZ)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Observed behaviour, not desired behaviour: this provider answers an unsupported code with HTTP 200",
+                  "// and an error object. A client that checks only the status code treats that as a successful rate lookup.",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('documents the observed behaviour: HTTP 200 for an unsupported currency code', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('body reports result=error', function () {",
+                  "  pm.expect(body.result).to.eql('error');",
+                  "});",
+                  "",
+                  "pm.test('body carries a machine readable error-type of unsupported-code', function () {",
+                  "  pm.expect(body['error-type']).to.eql('unsupported-code');",
+                  "});",
+                  "",
+                  "pm.test('no rates object is returned, so a client must not read rates blindly', function () {",
+                  "  pm.expect(body).to.not.have.property('rates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v6/latest/{{unsupportedCode}}",
+            "description": "Unsupported code from the environment (XYZ)."
+          }
+        },
+        {
+          "name": "Malformed currency code (digits)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A non-alphabetic code does not reach the rate service at all: the CDN answers with its own HTML 404.",
+                  "// That is a second, different error shape for a client to handle.",
+                  "let parsed = null;",
+                  "try { parsed = pm.response.json(); } catch (e) { parsed = null; }",
+                  "",
+                  "pm.test('documents the observed behaviour: HTTP 404 for a non-alphabetic code', function () {",
+                  "  pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "",
+                  "pm.test('body is not JSON, so the client cannot read an error-type from it', function () {",
+                  "  pm.expect(parsed).to.be.null;",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v6/latest/{{malformedCode}}",
+            "description": "Non-alphabetic code from the environment (123)."
+          }
+        },
+        {
+          "name": "Lowercase currency code (usd)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Case handling is undocumented in the pack, so it is worth pinning: the provider accepts lowercase",
+                  "// and normalises base_code. A client that passes user input straight through will get a rate,",
+                  "// which means validation has to happen on the client side if the app cares about canonical codes.",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('lowercase code is accepted with HTTP 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "",
+                  "pm.test('result is success and base_code is normalised to uppercase', function () {",
+                  "  pm.expect(body.result).to.eql('success');",
+                  "  pm.expect(body.base_code).to.eql('USD');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v6/latest/usd",
+            "description": "Lowercase code, to pin the case handling."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "snapshotUnix", "value": "" },
+    { "key": "usdToEur", "value": "" }
+  ]
+}
