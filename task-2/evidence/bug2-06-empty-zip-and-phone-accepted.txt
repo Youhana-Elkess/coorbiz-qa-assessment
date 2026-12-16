@@ -1,0 +1,13 @@
+Request (same session cookie as the browser run, 15 Dec 2026):
+
+POST https://parabank.parasoft.com/parabank/services_proxy/bank/customers/update/13433
+     ?firstName=Youssef&lastName=Tester&street=12%20Nile%20Street&city=Cairo&state=Cairo
+     &zipCode=&phoneNumber=&ssn=123-45-6789&username=yrefat_qa_dec15&password=***
+
+Successfully updated customer profile
+[HTTP 200]
+
+GET https://parabank.parasoft.com/parabank/services_proxy/bank/customers/13433
+
+{"id":13433,"firstName":"Youssef","lastName":"Tester","address":{"street":"12 Nile Street",
+"city":"Cairo","state":"Cairo","zipCode":""},"phoneNumber":"","ssn":"123-45-6789"}

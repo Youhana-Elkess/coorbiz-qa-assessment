@@ -1,0 +1,3 @@
+POST https://parabank.parasoft.com/parabank/services_proxy/bank/transfer?fromAccountId=14676&toAccountId=14565&amount=1000.00
+Successfully transferred $1000.00 from account #14676 to account #14565
+[HTTP 200]
